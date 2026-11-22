@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.30 (2026-11-22)
+
+- After a scene, the wardrobe no longer puts a character's skin back on as clothing, which took off their body outfit (mods that give the player or companions their own skin, like Unique Player).
+- It also never puts an item back if anything the character wore before the scene sits in one of its slots.
+
 ## 0.2.29 (2026-11-17)
 
 - Any AAF scene with a child among its actors is stopped as it begins, whoever started it: another mod, the AAF menu or the player. No setting turns this off.

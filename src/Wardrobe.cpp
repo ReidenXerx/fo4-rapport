@@ -7,6 +7,45 @@
 
 namespace RP
 {
+	namespace
+	{
+		// Record fields Layout.h never checked, so each read is guarded and must name an ARMO:
+		// a runtime where the field sits elsewhere reads as "no skin", today's behaviour.
+		// (SEH: nothing here may have a destructor.)
+		std::uint32_t SkinOf(const RE::BGSSkinForm* a_form) noexcept
+		{
+			__try {
+				const auto* skin = a_form ? a_form->formSkin : nullptr;
+				return skin && skin->GetFormType() == RE::ENUM_FORM_ID::kARMO ? skin->GetFormID() : 0u;
+			} __except (1) {
+				return 0u;
+			}
+		}
+
+		std::uint32_t SlotsOf(const RE::TESObjectARMO* a_armor) noexcept
+		{
+			__try {
+				return a_armor ? static_cast<const RE::BGSBipedObjectForm*>(a_armor)->GetFilledSlots().underlying() : 0u;
+			} __except (1) {
+				return 0u;
+			}
+		}
+
+		// The body an actor is drawn with: their own record's skin (WNAM), else their race's.
+		// It fills every bare slot it covers, so a slot read finds it like clothing -- and put
+		// "back" after a scene, it takes slot 33 off whatever body outfit is there (Nexus 11-19:
+		// UniqueFemalePlayer sets PlayerSkinNaked on the player and 11 companions).
+		[[nodiscard]] bool IsSkin(const RE::Actor* a_actor, std::uint32_t a_item) noexcept
+		{
+			if (!a_actor || a_item == 0) {
+				return false;
+			}
+			const auto* base = a_actor->GetObjectReference();
+			const auto* npc = base && base->GetFormType() == RE::ENUM_FORM_ID::kNPC_ ? static_cast<const RE::TESNPC*>(base) : nullptr;
+			return (npc && SkinOf(npc) == a_item) || (a_actor->race && SkinOf(a_actor->race) == a_item);
+		}
+	}
+
 	Wardrobe& Wardrobe::GetSingleton() noexcept
 	{
 		static Wardrobe singleton;
@@ -19,6 +58,7 @@ namespace RP
 		if (a_actor == 0 || a_slots.size() != a_items.size()) {
 			return;
 		}
+		const auto* who = RE::TESForm::GetFormByID<RE::Actor>(a_actor);
 		NamedLock lock{ _lock, "wardrobe" };
 		if (!_outfits.contains(a_actor) && _outfits.size() >= kMaxActors) {
 			logger::warn("wardrobe: {} outfits held already - {:08X}'s is not kept", kMaxActors, a_actor);
@@ -29,6 +69,10 @@ namespace RP
 			const auto slot = a_slots[i];
 			const auto item = static_cast<std::uint32_t>(a_items[i]);
 			if (item == 0 || slot < 0 || slot > 30) {
+				continue;
+			}
+			if (IsSkin(who, item)) {
+				logger::info("wardrobe: {:08X} in slot {} is {:08X}'s own skin, not clothing - not noted", item, slot + 30, a_actor);
 				continue;
 			}
 			auto it = std::ranges::find(outfit.pieces, item, &Piece::item);
@@ -108,7 +152,7 @@ namespace RP
 		case Checked::kEquipped:
 			std::erase_if(outfit.pieces, [&](const Piece& a_piece) { return a_piece.item == a_item; });
 			if (a_result == Checked::kEquipped) {
-				logger::info("wardrobe: {:08X} put back on {:08X} - a scene had left it off", a_actor, a_item);
+				logger::info("wardrobe: {:08X} put back on {:08X} - a scene had left it off", a_item, a_actor);
 			}
 			break;
 		case Checked::kFreeOnce:
@@ -179,10 +223,18 @@ namespace RP
 					for (const auto& piece : outfit.pieces) {
 						// The item rides in `voice` (the bit pattern Game.GetForm takes, high load
 						// orders included); the slots as decimal text -- 31 bits, so Papyrus's
-						// signed Int reads it whole.
+						// signed Int reads it whole. Every slot the item TAKES is checked, not only
+						// those it was seen in: equipping it frees all of them, and a real item of
+						// theirs in any one means "leave it off". Trusted only when it holds every
+						// slot the item was seen in (a misread field would not).
+						auto slots = piece.slots;
+						const auto* armor = RE::TESForm::GetFormByID<RE::TESObjectARMO>(piece.item);
+						if (const auto takes = SlotsOf(armor); (takes & piece.slots) == piece.slots) {
+							slots |= takes;
+						}
 						Order order{ Order::Kind::kRedress, it->first, {} };
 						order.voice = piece.item;
-						order.extra = std::to_string(piece.slots & 0x7FFFFFFFu);
+						order.extra = std::to_string(slots & 0x7FFFFFFFu);
 						order.setID = outfit.freeOnce ? "second" : "first";
 						orders.push_back(std::move(order));
 					}
