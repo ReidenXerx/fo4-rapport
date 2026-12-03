@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.31 (2026-12-03)
+- An in-game manual for Wiki Framework (F1): what Rapport does, its keys, every setting with your current values, and compatibility. Without Wiki Framework it does nothing.
+
 ## 0.2.30 (2026-11-22)
 
 - After a scene, the wardrobe no longer puts a character's skin back on as clothing, which took off their body outfit (mods that give the player or companions their own skin, like Unique Player).

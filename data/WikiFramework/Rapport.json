@@ -1,0 +1,277 @@
+{
+  "mod": "Rapport",
+  "name": "Rapport",
+  "version": "0.2.31",
+  "author": "DuduPhudu",
+  "nexus": 109219,
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "text": [
+        "# Rapport",
+        "A framework that runs AAF scenes properly: the right people, a scene that plays to its end, faces, voices and moans that fit, and nobody left naked or stuck afterwards.",
+        "",
+        "Rapport does not decide when anybody has sex. A mod built on it does, and asks Rapport to run the scene: **Chemistry** for NPCs choosing each other, **Overture** for scenes with you.",
+        "{!plugin:Chemistry.esp}> Without Chemistry (or another mod asking), no scene starts on its own.{/plugin}",
+        "",
+        "# What it does",
+        "- **Who pairs with whom**: adults only, each with their own orientation and persona, see [[people]]",
+        "- **The scene itself**: a full animation tree played to its ending, see [[scenes]]",
+        "- **Faces, voices and moans**, see [[senses]]",
+        "- **Bystanders and the Narrator**, see [[bystanders]]",
+        "- **Afterwards**: clothes back on, sweat and marks, see [[aftermath]]",
+        "- **Safety**: doors, fast travel, children, fights, see [[safety]]",
+        "- **Free camera** in every scene you are in, see [[camera]]",
+        "",
+        "# Start here",
+        "- [[controls]]: the two keys",
+        "- [[settings]]: the MCM pages and Rapport.ini",
+        "- [[compat]]: requirements and other mods",
+        "- [[trouble]]: when something looks wrong"
+      ]
+    },
+    {
+      "id": "controls",
+      "title": "Controls",
+      "text": [
+        "# Keys",
+        "Bind these in MCM > Rapport > Scene choice. They have no key until you set one.",
+        "- Change the orientation of the person you face: {key:Rapport:RapportCycleOrientation|no key yet}. Straight, bi, gay, then back to their own.",
+        "- Change their persona: {key:Rapport:RapportCyclePersona|no key yet}. Romantic, reticent, vulgar, mercantile, then back to their own.",
+        "",
+        "Both are kept in this save only; a new game starts from everyone's own. Romanceable companions stay open to you whatever you choose.",
+        "",
+        "# During a scene you are in",
+        "- The free camera is on from the first animation, see [[camera]]",
+        "- Opening the Pip-Boy near a running scene wraps it up, see [[safety]]"
+      ]
+    },
+    {
+      "id": "people",
+      "title": "Who pairs with whom",
+      "text": [
+        "# Who can be in a scene",
+        "- Adults only. Children are never picked, and any AAF scene with a child in it is stopped as it begins, whoever started it.",
+        "- Humans, ghouls, synths and Servitrons. Any other race is never picked.",
+        "- Nobody in a fight, busy with a quest, talking with you, dead or knocked down.",
+        "",
+        "# Orientation",
+        "Every NPC has their own: most are straight, some bi, some gay. Nobody is paired against it, in Rapport's scenes and in the NPC-on-NPC scenes other mods start. Change one person's with {key:Rapport:RapportCycleOrientation|no key yet}.",
+        "",
+        "# Personas",
+        "Every NPC has one of four, for good:",
+        "- **Romantic**: tender, likes their own place",
+        "- **Reticent**: shy, put off by onlookers",
+        "- **Vulgar**: loud, likes an audience",
+        "- **Mercantile**: matter-of-fact",
+        "Their voice, face, moans and every mod built on Rapport follow it. Change one person's with {key:Rapport:RapportCyclePersona|no key yet}.",
+        "",
+        "# Bonds",
+        "Every two people who have been together have a bond from -1 to +1, kept in the save. It starts from the game's own relationships, so a married couple starts close. A first time together, getting close and falling out are moments the [[bystanders|Narrator]] can tell you about.",
+        "",
+        "# Servitrons",
+        "Paired by the abdomen she wears (as a woman or a man), never with none. She has no working mouth, so the scenes picked for her never use it.",
+        "",
+        "# The score",
+        "Rapport ranks every pair it can see: standing close, a shared faction, indoors, night, and fewer onlookers. See [[settings]] for each weight.",
+        "{plugin:Chemistry.esp}Chemistry adds its own reasons on top and makes the decision, see [[Chemistry/overview|Chemistry's manual]].{/plugin}"
+      ]
+    },
+    {
+      "id": "scenes",
+      "title": "The scene",
+      "text": [
+        "# Played to the end",
+        "Rapport picks one of your animation packs' own position trees and lets AAF play it to the ending its author wrote. It reads the packs you have; no particular pack is needed. Same-sex pairs get their own animations when a pack has them.",
+        "",
+        "# Private spots",
+        "When a crowd can see them, a pair walks to a nearby spot out of sight first. Scenes at home and between raiders play where they are.",
+        "",
+        "# A scene stops when",
+        "- one of them dies, is knocked down or starts fighting",
+        "- one of them is pulled into your conversation",
+        "- you walk up to a load door nearby (so the door rarely makes you wait)",
+        "- it has run 10 minutes, an emergency stop so nobody is left flagged busy",
+        "",
+        "Pausing and photo mode never count toward a scene's time."
+      ]
+    },
+    {
+      "id": "senses",
+      "title": "Faces, voices and moans",
+      "text": [
+        "# Faces",
+        "Rapport sets the face from what AAF is actually playing: the waiting look, the act's own face, rough or gentle, and the climax face on the frame the animation reaches it. During a scene its face wins over the animation's and other mods', and it always takes it off again.",
+        "",
+        "# Lines",
+        "The two say something as the scene starts, in their persona's voice; the second answers after {setting:Rapport:fResponderDelaySeconds:Barks|4.5} s. Switch: {setting:Rapport:bEnabled:Barks|On}.",
+        "",
+        "# Moans",
+        "Voiced moans for both partners, by sex and persona: a breath, short, medium and long moans, a gasp on a hard thrust, and the climax. Their length follows the stroke tempo the Anatomy Engine measures; a full mouth makes no sound.",
+        "- Anatomy's sex sounds: {setting:Rapport:bSoundOverride:Anatomy|On}. On, the packs' own sounds are muted during scenes and Rapport's moans and Anatomy's body sounds play instead. Off, the packs sound as they always did.",
+        "- Moan volume: {setting:Rapport:fMoanVolume:Anatomy|1}, heard up to {setting:Rapport:fMoanRange:Anatomy|1500} units (1500 is about 21 m)",
+        "- Body sound volume: {setting:Rapport:fBodyVolume:Anatomy|1}, heard up to {setting:Rapport:fBodyRange:Anatomy|1500} units",
+        "",
+        "> A strap-on or toy scene, where the engine measures no body contact, plays the pack's own moans instead.",
+        "",
+        "# Bodies",
+        "Anatomy's body and face work during scenes, set on MCM > Rapport > Bodies & faces: the aim {setting:Rapport:bAim:Anatomy|On}, the shape {setting:Rapport:bShape:Anatomy|On}, lips closing round what is between them {setting:Rapport:bLipFit:Anatomy|On}, the face reacting during oral {setting:Rapport:bFaceReaction:Anatomy|On}, and a deeper face as it goes deeper {setting:Rapport:bDeepFace:Anatomy|On}."
+      ]
+    },
+    {
+      "id": "bystanders",
+      "title": "Bystanders and the Narrator",
+      "text": [
+        "# Bystanders",
+        "People who see a scene, or hear it through a wall, turn their head and may comment ({setting:Rapport:bEnabled:Observers|On}).",
+        "- Notice from {setting:Rapport:iRadius:Observers|900} units, hear through walls within {setting:Rapport:iHearRadius:Observers|600}",
+        "- Each rolls once per scene: {setting:Rapport:fChance:Observers|0.33}",
+        "- Not in the first {setting:Rapport:iStartAfterSeconds:Observers|10} s; {setting:Rapport:iGapSeconds:Observers|6} s between comments; the same person again after {setting:Rapport:iCooldownSeconds:Observers|300} s",
+        "",
+        "# The Narrator",
+        "A HUD line saying who is about to have a scene and why, then the numbers behind it ({setting:Rapport:bEnabled:Narrator|On}, numbers {setting:Rapport:bNumbers:Narrator|On}). It covers every mod built on Rapport.",
+        "- A scene starts: {setting:Rapport:bSceneStarts:Narrator|On}",
+        "- Why nothing happened: {setting:Rapport:bNearMisses:Narrator|On}, at most one every {setting:Rapport:iNearMissCooldownSeconds:Narrator|300} s",
+        "- Relationship turns: {setting:Rapport:bRelationshipTurns:Narrator|On}",
+        "- Bystanders react: {setting:Rapport:bBystanders:Narrator|On}",
+        "- What other mods have to say: {setting:Rapport:bAddonLines:Narrator|On}",
+        "MCM > Rapport > Narrator > **Show recent narration** lists the last entries.",
+        "",
+        "# Names for the nameless",
+        "A settler or a drifter with no name of their own gets a first name and a surname the first time a mod introduces them, and keeps them ({setting:Rapport:bEnabled:Names|On})."
+      ]
+    },
+    {
+      "id": "aftermath",
+      "title": "Afterwards",
+      "text": [
+        "# Clothes back on",
+        "Rapport notes what everyone wears going into any AAF scene and puts back whatever is still missing once AAF lets go of them: shy ones at once, the rest within a minute or so. It never puts anything over what they wear now, never an item they no longer carry, and never a body skin from a mod that gives someone their own.",
+        "",
+        "# Sweat",
+        "Skin grows flushed and sweaty as a scene builds: {setting:Rapport:bSweat:Aftermath|On}.",
+        "",
+        "# Marks",
+        "What a scene leaves on the people in it stays {setting:Rapport:iHours:Aftermath|4} game hours (sleeping and waiting count), in {setting:Rapport:iLayers:Aftermath|3} layers. The marks need **Commonwealth Moisturizer** with its outfit built in BodySlide (Build Morphs ticked); without it this part is off and Rapport.log says why.",
+        "",
+        "# Nothing stranded",
+        "Every face, overlay and busy flag Rapport puts on is written into the save and cleaned on load. With Visible Favorites, the weapons it shows on someone's hip or back are hidden during any AAF scene and put back after."
+      ]
+    },
+    {
+      "id": "safety",
+      "title": "Safety",
+      "text": [
+        "AAF crashes the game when you leave through a load door or fast travel while a scene nearby is still running. Rapport holds both.",
+        "",
+        "# Doors",
+        "A load door waits a few seconds for the scene nearby to end. Walk away or open the Pip-Boy to cancel. Rapport.ini: HoldDoors = 1.",
+        "",
+        "# Fast travel",
+        "Fast travel waits while a scene runs nearby and briefly after it ends. Opening the Pip-Boy there wraps the scene up. Rapport.ini: HoldFastTravel = 1.",
+        "",
+        "# Other mods' scenes",
+        "Sex scenes other mods start between NPCs follow the same rules: nobody against their orientation, never a child. A scene that breaks them stops as it begins. Rapport.ini: ForeignScenesFollowRules = 1. The child rule has no switch.",
+        "",
+        "# Not before you leave the vault",
+        "Nobody is picked from character creation until you leave Vault 111. If an alternate start means that never happens, press MCM > Rapport > Scene choice > **Start now**."
+      ]
+    },
+    {
+      "id": "camera",
+      "title": "Free camera",
+      "text": [
+        "# Free camera",
+        "In every AAF scene you are in, the camera comes free at the first animation: fly it with the mouse and WASD. When the scene ends you get your first- or third-person view back. Rapport.ini: FreeCamera = 1.",
+        "",
+        "> Commonwealth Camera's Camera Lag is incompatible: with it on, the mouse cannot turn the camera. Turn Camera Lag off in its settings."
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "Settings",
+      "text": [
+        "# MCM > Rapport",
+        "- **Scene choice**: the keys, Start now, and the score's weights",
+        "- **Voices**: scene lines and bystanders, see [[bystanders]]",
+        "- **Narrator**: see [[bystanders]]",
+        "- **Aftermath**: see [[aftermath]]",
+        "- **Bodies & faces**: Anatomy's work and the scene sounds, see [[senses]]",
+        "",
+        "# The score",
+        "- Furthest apart: {setting:Rapport:fMaxPairDistance:Scoring|1536} units",
+        "- Standing close: {setting:Rapport:fProximity:Scoring|1.5}; same faction {setting:Rapport:fSharedFaction:Scoring|0.6}; indoors {setting:Rapport:fInterior:Scoring|0.3}; night {setting:Rapport:fNight:Scoring|0.25}",
+        "- Onlookers count within {setting:Rapport:fObserverRadius:Scoring|900} units. The first {setting:Rapport:iObserverTolerance:Scoring|2} cost nothing, each one after costs {setting:Rapport:fPerObserver:Scoring|0.2}, climbing with the crowd curve {setting:Rapport:fObserverFalloff:Scoring|1.5}.",
+        "- You nearby: {setting:Rapport:fPlayerNear:Scoring|0} (0 = you are not a factor)",
+        "{plugin:Chemistry.esp}Chemistry uses the same free-onlooker number.{/plugin}",
+        "",
+        "# Rapport.ini",
+        "Data\\F4SE\\Plugins\\Rapport.ini, read once when the game starts. 1 = on, 0 = off.",
+        "- **FreeCamera**: the free camera in your scenes",
+        "- **HoldDoors**, **HoldFastTravel**: see [[safety]]",
+        "- **ForeignScenesFollowRules**: other mods' NPC scenes follow orientation",
+        "- **PrivateSpots**: crowded pairs walk somewhere private first; **PrivateSpotReach** how far (400)",
+        "- **DryRun**: watch and report, start nothing",
+        "- **PanicClear**: set to 1 and load a save: everything Rapport put on anyone comes off. Set it back to 0 after.",
+        "- **Verbose**: more detail in Rapport.log",
+        "",
+        "Every MCM option with its current value is on [[all]]."
+      ]
+    },
+    {
+      "id": "all",
+      "title": "All MCM options",
+      "mcm": true,
+      "text": "Every option on Rapport's MCM pages, with the value set now."
+    },
+    {
+      "id": "compat",
+      "title": "Compatibility",
+      "text": [
+        "# Needs",
+        "- F4SE and **Runtime Database** (on every game version)",
+        "- **AAF**, and the animation packs you like",
+        "- **LooksMenu**",
+        "- **Anatomy** and the **Anatomy Engine**: Rapport's faces, moans and body sounds run through them",
+        "",
+        "# Works with",
+        "- **Chemistry**: NPCs choosing each other",
+        "- **Overture**: scenes with you",
+        "- **Vulgar Settlers & Visitors**: through Chemistry, its scenes follow Rapport's rules",
+        "- **UAP**: recommended; Rapport uses its trees, positions and climax tags",
+        "- **Commonwealth Moisturizer**: for the marks, see [[aftermath]]",
+        "- **Visible Favorites**: its displays are hidden during scenes",
+        "",
+        "# Replaces",
+        "AAF Autonomy Enhanced and AAF Sex 'Em Up. Rapport stops their quests; nothing needs deleting.",
+        "",
+        "# Incompatible",
+        "- Other body physics presets: Anatomy brings its own",
+        "- EAP",
+        "- Commonwealth Camera's Camera Lag, with the free camera",
+        "- CumOverlays: Rapport silences it"
+      ]
+    },
+    {
+      "id": "trouble",
+      "title": "Troubleshooting",
+      "text": [
+        "# The log",
+        "Everything Rapport decides, and why, goes to **Documents\\My Games\\Fallout4\\F4SE\\Rapport.log**. Chemistry writes there too. Send it with any report.",
+        "",
+        "# Nothing ever happens",
+        "- Have you left Vault 111? If not, see [[safety]] (Start now).",
+        "{!plugin:Chemistry.esp}- Rapport alone starts nothing: install Chemistry, or ask with a mod that uses Rapport.{/plugin}",
+        "- The Narrator's 'why nothing happened' lines say what held a pair back.",
+        "",
+        "# The game will not start",
+        "- An error box naming Rapport.dll at launch: install **Runtime Database** and use a game version it supports (1.11.240 with F4SE 0.7.9).",
+        "- 'couldn't load plugin (000011C7)' in f4se.log: Windows' Smart App Control is blocking the DLL.",
+        "",
+        "# Before uninstalling",
+        "Set PanicClear = 1 in Rapport.ini and load your save once, so everything Rapport put on anyone comes off. Then remove it."
+      ]
+    }
+  ]
+}
