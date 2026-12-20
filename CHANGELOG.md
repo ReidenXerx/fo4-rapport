@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.34 (2026-12-20)
+- The manual's Controls page (Wiki Framework) now lists every key, the debug keys too, and what works on a controller.
+
 ## 0.2.33 (2026-12-20)
 - Rapport can run two NPC scenes at once: MCM > Scene choice > NPC scenes at once, or MaxConcurrentScenes in Rapport.ini. One stays the default.
 
