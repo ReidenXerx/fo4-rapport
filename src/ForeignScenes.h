@@ -80,6 +80,10 @@ namespace RP
 
 		// The members of every scene that has begun and not ended, one list per scene (DoorHold).
 		[[nodiscard]] std::vector<std::vector<std::uint32_t>> RunningScenes() const;
+		// How long the running scene that holds this actor has played a climax pose, without a
+		// non-climax one since; empty when it is not in one (or no scene holds them). Rapport's
+		// second scene ends on it as its first does (PapyrusLink, Config::climaxHoldSeconds).
+		[[nodiscard]] std::optional<float> ClimaxHeldSeconds(std::uint32_t a_actor) const;
 		// The same, only the scenes AAF was told run themselves (isNPCControlled) and whose
 		// animation names an act: another mod's ambient pairing, never the AAF menu's, which
 		// the player steers, and never a hug or a dance (SceneGuard).
@@ -115,6 +119,7 @@ namespace RP
 			std::string         lastActTags;        // the last tags an aftermath rule matched
 			std::string         face;               // the BASE set on everybody now, "" for none
 			bool                climaxSeen{ false };
+			std::optional<ActiveClock::time_point> climaxSince;   // the climax pose playing now began
 			Clock::time_point   startedAt{};        // the record's, init or placeholder
 			Clock::time_point   lastEventAt{};
 			Clock::time_point   endedAt{};

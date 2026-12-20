@@ -28,6 +28,9 @@ namespace RP
 
 		[[nodiscard]] bool Ready() const noexcept { return _bridgeReady.load(); }
 		[[nodiscard]] bool Busy() const noexcept { return _sceneInFlight.load(); }
+		// What an addon asks (Core.Busy): no slot left for one more scene. With
+		// MaxConcurrentScenes 1 (the default) this is Busy() exactly.
+		[[nodiscard]] bool SlotsFull() const;
 
 		// Autonomy held off, so a hand-made request can actually get the slot.
 		// Chemistry re-fills it within seconds of a scene ending, which makes a
@@ -149,6 +152,25 @@ namespace RP
 		void NoteStopAsked();
 		// Every animation our scene plays: is it a climax one? (Config::climaxHoldSeconds)
 		void NoteOwnClimax(bool a_climax);
+
+		// ---- THE SECOND SCENE (MaxConcurrentScenes 2; Dudu 12-20: "start from a and test") ----
+		// A second NPC pair while the first scene runs, on the lighter path: AAF starts it with
+		// the meta "Rapport,second", which the bridge never takes for its own request, so it is
+		// dressed as any other mod's scene (ForeignScenes: faces, moans, aftermath, door and
+		// travel holds). The plugin keeps only the slot: who, since when, and when to stop it.
+		// No scenario stages, opening lines, Narrator line or private spot for it.
+		std::int32_t TakeSecondRequest();                  // the bridge, on a poll that took no first request
+		[[nodiscard]] std::int32_t SecondFirstID() const;
+		[[nodiscard]] std::int32_t SecondSecondID() const;
+		[[nodiscard]] float        SecondDuration() const;
+		[[nodiscard]] std::string  SecondPosition() const;   // a tree for its scenario, or ""
+		[[nodiscard]] std::string  SecondExcludeTags(std::string_view a_given) const;
+		void SecondStarted(const std::vector<std::uint32_t>& a_actors);
+		void SecondFailed(std::int32_t a_request, std::string_view a_why);
+		void SecondRefused(std::string_view a_why);         // AAF's refusal carrying our second meta
+		void SceneEndedActors(const std::vector<std::uint32_t>& a_actors);   // an OnSceneEnd carrying our second meta
+		void PumpSecond();                                  // the poll: stop it, or give up on it
+		[[nodiscard]] std::pair<std::uint32_t, std::uint32_t> SecondPair() const;
 
 		// Every AAF event the bridge receives is counted here. The point is not the
 		// count: it is that "no AAF event has EVER arrived" becomes a fact the log
@@ -320,6 +342,24 @@ namespace RP
 
 		mutable std::timed_mutex _counter;
 		Pending            _pending{};
+
+		struct Second
+		{
+			std::int32_t                          request{ 0 };
+			std::uint32_t                         first{ 0 };
+			std::uint32_t                         second{ 0 };
+			float                                 duration{ 0.0f };
+			std::string                           scenario;
+			bool                                  taken{ false };     // the bridge collected it
+			bool                                  running{ false };   // AAF's OnSceneInit came
+			std::chrono::steady_clock::time_point requestedAt{};
+			ActiveClock::time_point               startedAt{};
+			std::chrono::steady_clock::time_point stopAskedAt{};
+			std::chrono::steady_clock::time_point firstStopAt{};
+			bool                                  stopAsked{ false };
+		};
+		Second _secondSlot{};    // under _counter
+		Second _secondTaken{};   // under _counter: latched by TakeSecondRequest for the follow-up calls
 
 		// Latched by TakeRequest so the three follow-up calls cannot see a torn
 		// or replaced request.

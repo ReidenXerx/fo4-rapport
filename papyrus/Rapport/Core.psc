@@ -19,6 +19,20 @@ Int Function TakenFirstID() Global Native
 Int Function TakenSecondID() Global Native
 Float Function TakenDuration() Global Native
 
+; THE SECOND SCENE (MaxConcurrentScenes 2). The bridge asks for it only on a poll that
+; took no first request, starts it with the meta "Rapport,second" and keeps no record:
+; AAF's events for it take the any-other-mod's-scene path, and the plugin holds the slot.
+Int Function TakeSecondRequest() Global Native
+Int Function SecondFirstID() Global Native
+Int Function SecondSecondID() Global Native
+Float Function SecondDuration() Global Native
+String Function SecondPosition() Global Native
+String Function SecondExcludeTags(String asGiven) Global Native
+Function SecondSceneStarted(Var akActors) Global Native
+Function SecondSceneEnded(Var akActors) Global Native
+Function SecondSceneFailed(Int aiRequest, String asWhy) Global Native
+Function SecondSceneRefused(String asWhy) Global Native
+
 ; True until the bridge has introduced itself in THIS session. The script cannot
 ; work this out for itself: its own variables persist in the save while the
 ; plugin starts from nothing, so a script that remembers connecting will never

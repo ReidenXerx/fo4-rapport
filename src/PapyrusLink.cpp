@@ -701,6 +701,7 @@ namespace
 
 		try {
 			RP::AAFHealth::GetSingleton().Pump();
+			RP::PapyrusLink::GetSingleton().PumpSecond();
 			RP::Scenarios::GetSingleton().Pump();
 			RP::Expressions::GetSingleton().Pump();
 			RP::ForeignScenes::GetSingleton().Pump();
@@ -1479,7 +1480,65 @@ namespace
 	// seconds, so that is most of what an addon does while one plays.
 	bool Papyrus_Busy(std::monostate)
 	{
-		return RP::PapyrusLink::GetSingleton().Busy();
+		// No slot left: with MaxConcurrentScenes 2 an addon may ask while one scene runs.
+		return RP::PapyrusLink::GetSingleton().SlotsFull();
+	}
+
+	// ---- the second scene's natives (PapyrusLink.h, "THE SECOND SCENE") ----
+	std::int32_t Papyrus_TakeSecondRequest(std::monostate) { return RP::PapyrusLink::GetSingleton().TakeSecondRequest(); }
+	std::int32_t Papyrus_SecondFirstID(std::monostate) { return RP::PapyrusLink::GetSingleton().SecondFirstID(); }
+	std::int32_t Papyrus_SecondSecondID(std::monostate) { return RP::PapyrusLink::GetSingleton().SecondSecondID(); }
+	float        Papyrus_SecondDuration(std::monostate) { return RP::PapyrusLink::GetSingleton().SecondDuration(); }
+
+	RE::BSFixedString Papyrus_SecondPosition(std::monostate)
+	{
+		try {
+			return RE::BSFixedString{ RP::PapyrusLink::GetSingleton().SecondPosition() };
+		} catch (...) {
+			logger::critical("SecondPosition threw - AAF picks");
+		}
+		return RE::BSFixedString{ "" };
+	}
+
+	RE::BSFixedString Papyrus_SecondExcludeTags(std::monostate, RE::BSFixedString a_given)
+	{
+		try {
+			const std::string_view given{ a_given.empty() ? "" : a_given.c_str() };
+			return RE::BSFixedString{ RP::PapyrusLink::GetSingleton().SecondExcludeTags(given) };
+		} catch (...) {
+			logger::critical("SecondExcludeTags threw - AAF's own exclusions stand");
+		}
+		return RE::BSFixedString{ "" };
+	}
+
+	void Papyrus_SecondSceneStarted(std::monostate, const RE::BSScript::Variable* a_actors)
+	{
+		try {
+			RP::PapyrusLink::GetSingleton().SecondStarted(Ids(Members(a_actors)));
+		} catch (...) {
+			logger::critical("SecondSceneStarted threw");
+		}
+	}
+
+	// Only an end carrying "Rapport,second": a late end of the pair's EARLIER scene (up to
+	// 94 s late, Bridge.psc) must not free the slot while this one plays.
+	void Papyrus_SecondSceneEnded(std::monostate, const RE::BSScript::Variable* a_actors)
+	{
+		try {
+			RP::PapyrusLink::GetSingleton().SceneEndedActors(Ids(Members(a_actors)));
+		} catch (...) {
+			logger::critical("SecondSceneEnded threw");
+		}
+	}
+
+	void Papyrus_SecondSceneFailed(std::monostate, std::int32_t a_request, RE::BSFixedString a_why)
+	{
+		RP::PapyrusLink::GetSingleton().SecondFailed(a_request, a_why.empty() ? "" : a_why.c_str());
+	}
+
+	void Papyrus_SecondSceneRefused(std::monostate, RE::BSFixedString a_why)
+	{
+		RP::PapyrusLink::GetSingleton().SecondRefused(a_why.empty() ? "AAF refused it" : a_why.c_str());
 	}
 
 	bool Papyrus_RequestScene(
@@ -1678,6 +1737,16 @@ namespace RP
 		a_vm->BindNativeMethod(kCoreScript, "SceneStarted"sv, Papyrus_SceneStarted, std::nullopt, false);
 		a_vm->BindNativeMethod(kCoreScript, "SceneEnded"sv, Papyrus_SceneEnded, std::nullopt, false);
 		a_vm->BindNativeMethod(kCoreScript, "RequestFailed"sv, Papyrus_RequestFailed, std::nullopt, false);
+		a_vm->BindNativeMethod(kCoreScript, "TakeSecondRequest"sv, Papyrus_TakeSecondRequest, std::nullopt, false);
+		a_vm->BindNativeMethod(kCoreScript, "SecondFirstID"sv, Papyrus_SecondFirstID, std::nullopt, false);
+		a_vm->BindNativeMethod(kCoreScript, "SecondSecondID"sv, Papyrus_SecondSecondID, std::nullopt, false);
+		a_vm->BindNativeMethod(kCoreScript, "SecondDuration"sv, Papyrus_SecondDuration, std::nullopt, false);
+		a_vm->BindNativeMethod(kCoreScript, "SecondPosition"sv, Papyrus_SecondPosition, std::nullopt, false);
+		a_vm->BindNativeMethod(kCoreScript, "SecondExcludeTags"sv, Papyrus_SecondExcludeTags, std::nullopt, false);
+		a_vm->BindNativeMethod(kCoreScript, "SecondSceneStarted"sv, Papyrus_SecondSceneStarted, std::nullopt, false);
+		a_vm->BindNativeMethod(kCoreScript, "SecondSceneEnded"sv, Papyrus_SecondSceneEnded, std::nullopt, false);
+		a_vm->BindNativeMethod(kCoreScript, "SecondSceneFailed"sv, Papyrus_SecondSceneFailed, std::nullopt, false);
+		a_vm->BindNativeMethod(kCoreScript, "SecondSceneRefused"sv, Papyrus_SecondSceneRefused, std::nullopt, false);
 		a_vm->BindNativeMethod(kCoreScript, "CandidateCount"sv, Papyrus_CandidateCount, std::nullopt, false);
 		a_vm->BindNativeMethod(kCoreScript, "CandidateFirst"sv, Papyrus_CandidateFirst, std::nullopt, false);
 		a_vm->BindNativeMethod(kCoreScript, "CandidateSecond"sv, Papyrus_CandidateSecond, std::nullopt, false);
@@ -1872,11 +1941,59 @@ namespace RP
 			logger::info("request refused: {}", why);
 			return refuse(std::move(why));
 		}
+		// Nobody in Rapport's second scene is asked for again, by either slot.
+		if (const auto [inA, inB] = SecondPair(); inA != 0 && (a_first->GetFormID() == inA || a_first->GetFormID() == inB ||
+													a_second->GetFormID() == inA || a_second->GetFormID() == inB)) {
+			logger::info("request refused: one of them is in Rapport's other scene");
+			return refuse("one of them is already in Rapport's other scene");
+		}
 		if (_sceneInFlight.exchange(true)) {
-			// Said now, where it used to be silent: the addon door's "see the line
-			// above" had no line above for this one.
-			logger::info("request refused: a scene is already in flight");
-			return refuse("a scene is already in flight - one at a time");
+			// THE SECOND SLOT (option A, Dudu 12-20). Only with MaxConcurrentScenes 2, never the
+			// player's own scene, never anybody in the first.
+			if (Config::GetSingleton().maxConcurrentScenes < 2) {
+				// Said now, where it used to be silent: the addon door's "see the line
+				// above" had no line above for this one.
+				logger::info("request refused: a scene is already in flight");
+				return refuse("a scene is already in flight - one at a time");
+			}
+			if (playersOwn) {
+				logger::info("request refused: a scene is already in flight, and the player's own takes the first slot");
+				return refuse("a scene is already in flight - the player's own scene waits for it");
+			}
+			const auto request = _nextRequest.fetch_add(1);
+			{
+				NamedLock lock{ _counter, "request counter" };
+				const auto inFirst = [&](RE::Actor* a_actor) {
+					const auto id = static_cast<std::int32_t>(a_actor->GetFormID());
+					return id == _inFlightFirst || id == _inFlightSecond;
+				};
+				if (_inFlightFirst == 0 && _inFlightSecond == 0) {
+					// The first request took the flag but has not written its pair yet: no
+					// way to tell an overlap, so this one waits.
+					logger::info("request refused: the first scene is still being set up");
+					return refuse("a scene is being set up - ask again in a moment");
+				}
+				if (_secondSlot.request != 0) {
+					logger::info("request refused: two scenes are already in flight");
+					return refuse("two scenes are already in flight - the most Rapport runs at once");
+				}
+				if (inFirst(a_first) || inFirst(a_second)) {
+					logger::info("request refused: one of them is in the scene already in flight");
+					return refuse("one of them is already in the scene in flight");
+				}
+				_secondSlot = Second{};
+				_secondSlot.request = request;
+				_secondSlot.first = a_first->GetFormID();
+				_secondSlot.second = a_second->GetFormID();
+				_secondSlot.duration = a_duration;
+				_secondSlot.scenario.assign(a_scenario);
+				_secondSlot.requestedAt = std::chrono::steady_clock::now();
+			}
+			logger::info("request {}: queued as the SECOND scene - {} ({:08X}) and {} ({:08X}), scenario \"{}\"",
+				request, RP::Compat::DisplayName(a_first), a_first->GetFormID(),
+				RP::Compat::DisplayName(a_second), a_second->GetFormID(), a_scenario);
+			NoteRefusal({});
+			return true;
 		}
 
 		const auto request = _nextRequest.fetch_add(1);
@@ -2095,6 +2212,8 @@ namespace RP
 		{
 			NamedLock lock{ _counter, "request counter" };
 			_pending = Pending{};
+			_secondSlot = Second{};   // the second scene belonged to the world being left too
+			_secondTaken = Second{};
 		}
 		// Each only clears its own state for the scene (Barks drops a waiting reply,
 		// Watchers its rolls, Scenarios its stage clock); none of them queues anything.
@@ -2300,6 +2419,240 @@ namespace RP
 				logger::info("request {}: a climax pose - the scene ends {:.0f}s on unless it moves on", _inFlightRequest, hold);
 			}
 		}
+	}
+
+	// ---- the second scene ---------------------------------------------------------------
+
+	bool PapyrusLink::SlotsFull() const
+	{
+		if (!_sceneInFlight.load()) {
+			return false;
+		}
+		if (Config::GetSingleton().maxConcurrentScenes < 2) {
+			return true;
+		}
+		NamedLock lock{ _counter, "request counter" };
+		return _secondSlot.request != 0;
+	}
+
+	std::int32_t PapyrusLink::TakeSecondRequest()
+	{
+		NamedLock lock{ _counter, "request counter" };
+		if (_secondSlot.request == 0 || _secondSlot.taken) {
+			return 0;
+		}
+		_secondSlot.taken = true;
+		_secondTaken = _secondSlot;   // what the three follow-up calls read: never torn by a reset
+		return _secondSlot.request;
+	}
+
+	std::int32_t PapyrusLink::SecondFirstID() const
+	{
+		NamedLock lock{ _counter, "request counter" };
+		return static_cast<std::int32_t>(_secondTaken.first);
+	}
+
+	std::int32_t PapyrusLink::SecondSecondID() const
+	{
+		NamedLock lock{ _counter, "request counter" };
+		return static_cast<std::int32_t>(_secondTaken.second);
+	}
+
+	float PapyrusLink::SecondDuration() const
+	{
+		NamedLock lock{ _counter, "request counter" };
+		return _secondTaken.duration;
+	}
+
+	std::pair<std::uint32_t, std::uint32_t> PapyrusLink::SecondPair() const
+	{
+		NamedLock lock{ _counter, "request counter" };
+		return { _secondSlot.first, _secondSlot.second };
+	}
+
+	std::string PapyrusLink::SecondPosition() const
+	{
+		std::string   scenario;
+		std::uint32_t first = 0, second = 0;
+		{
+			NamedLock lock{ _counter, "request counter" };
+			scenario = _secondTaken.scenario;
+			first = _secondTaken.first;
+			second = _secondTaken.second;
+		}
+		if (first == 0 || second == 0) {
+			return {};
+		}
+		auto chosen = Scenarios::GetSingleton().PickStartFor(scenario, first, second);
+		logger::info("second scene: {}", chosen.empty() ? std::string{ "no tree chosen - AAF picks with Rapport's exclusions" }
+		                                                 : std::format("starting on \"{}\"", chosen));
+		return chosen;
+	}
+
+	std::string PapyrusLink::SecondExcludeTags(std::string_view a_given) const
+	{
+		std::string   scenario;
+		std::uint32_t first = 0, second = 0;
+		{
+			NamedLock lock{ _counter, "request counter" };
+			scenario = _secondTaken.scenario;
+			first = _secondTaken.first;
+			second = _secondTaken.second;
+		}
+		if (first == 0 || second == 0) {
+			return {};
+		}
+		return Scenarios::GetSingleton().ExcludeTagsQuiet(a_given, first, second, scenario);
+	}
+
+	void PapyrusLink::SecondStarted(const std::vector<std::uint32_t>& a_actors)
+	{
+		NamedLock lock{ _counter, "request counter" };
+		if (_secondSlot.request == 0 || _secondSlot.running) {
+			return;
+		}
+		const bool ours = std::ranges::find(a_actors, _secondSlot.first) != a_actors.end() ||
+		                  std::ranges::find(a_actors, _secondSlot.second) != a_actors.end();
+		if (!ours) {
+			return;
+		}
+		_secondSlot.running = true;
+		_secondSlot.startedAt = ActiveClock::now();
+		logger::info("request {}: the second scene started ({:.0f}s after it was asked for)", _secondSlot.request,
+			std::chrono::duration<float>{ std::chrono::steady_clock::now() - _secondSlot.requestedAt }.count());
+	}
+
+	void PapyrusLink::SecondFailed(std::int32_t a_request, std::string_view a_why)
+	{
+		{
+			NamedLock lock{ _counter, "request counter" };
+			if (a_request != 0 && a_request != _secondSlot.request) {
+				return;
+			}
+			if (_secondSlot.request == 0) {
+				return;
+			}
+			logger::info("request {}: the second scene failed - {}", _secondSlot.request, a_why);
+			_secondSlot = Second{};
+		}
+		_failed.fetch_add(1);
+	}
+
+	void PapyrusLink::SecondRefused(std::string_view a_why)
+	{
+		bool waiting = false;
+		{
+			NamedLock lock{ _counter, "request counter" };
+			waiting = _secondSlot.request != 0 && _secondSlot.taken && !_secondSlot.running;
+		}
+		if (waiting) {
+			SecondFailed(0, a_why);
+		}
+	}
+
+	void PapyrusLink::SceneEndedActors(const std::vector<std::uint32_t>& a_actors)
+	{
+		std::uint32_t first = 0, second = 0;
+		std::int32_t  request = 0;
+		float         played = 0.0f;
+		{
+			NamedLock lock{ _counter, "request counter" };
+			if (_secondSlot.request == 0 || !_secondSlot.running) {
+				return;
+			}
+			const bool ours = std::ranges::find(a_actors, _secondSlot.first) != a_actors.end() ||
+			                  std::ranges::find(a_actors, _secondSlot.second) != a_actors.end();
+			if (!ours) {
+				return;
+			}
+			first = _secondSlot.first;
+			second = _secondSlot.second;
+			request = _secondSlot.request;
+			played = std::chrono::duration<float>{ ActiveClock::now() - _secondSlot.startedAt }.count();
+			_secondSlot = Second{};
+		}
+		// History, as the first scene's end writes it (rest per person, the pair's bond); its
+		// faces and aftermath are ForeignScenes' and already finishing.
+		Ledger::GetSingleton().RecordScene(first, second);
+		_ended.fetch_add(1);
+		logger::info("request {}: the second scene ended after {:.0f}s - recorded; the slot is free", request, played);
+	}
+
+	void PapyrusLink::PumpSecond()
+	{
+		std::uint32_t first = 0, second = 0;
+		std::int32_t  request = 0;
+		bool          running = false;
+		float         elapsed = 0.0f;
+		bool          lost = false;
+		{
+			NamedLock lock{ _counter, "request counter" };
+			if (_secondSlot.request == 0) {
+				return;
+			}
+			request = _secondSlot.request;
+			first = _secondSlot.first;
+			second = _secondSlot.second;
+			running = _secondSlot.running;
+			const auto now = std::chrono::steady_clock::now();
+			if (!running) {
+				// AAF walks a pair for 10-15 s (47 s across a market once). Two minutes with no
+				// start is a request AAF dropped without a word.
+				if (now - _secondSlot.requestedAt < std::chrono::seconds{ 120 }) {
+					return;
+				}
+			} else {
+				elapsed = std::chrono::duration<float>{ ActiveClock::now() - _secondSlot.startedAt }.count();
+				// Asked to stop 90 s ago and still no end with our meta: AAF lost it or never
+				// will send it. Free the slot and the pair rather than hold the lane forever.
+				if (_secondSlot.stopAsked && now - _secondSlot.firstStopAt >= std::chrono::seconds{ 90 }) {
+					_secondSlot = Second{};
+					lost = true;
+				}
+			}
+		}
+		if (lost) {
+			logger::warn("request {}: the second scene never reported its end 90s after the stop - "
+						 "freeing the slot and releasing the pair", request);
+			_failed.fetch_add(1);
+			QueueOrders({ Order{ Order::Kind::kRelease, first, {} }, Order{ Order::Kind::kRelease, second, {} } });
+			return;
+		}
+		if (!running) {
+			SecondFailed(request, "AAF never began it within 120s");
+			return;
+		}
+
+		// ForeignScenes is asked with no lock of ours held.
+		const auto& config = Config::GetSingleton();
+		std::string why;
+		if (const auto held = ForeignScenes::GetSingleton().ClimaxHeldSeconds(first);
+			config.climaxHoldSeconds > 0.0f && held && *held >= config.climaxHoldSeconds) {
+			why = std::format("{:.0f}s into its climax pose", *held);
+		} else if (elapsed >= config.maxSceneSeconds) {
+			why = std::format("still running after {:.0f}s - emergency stop", elapsed);
+		}
+		if (why.empty()) {
+			return;
+		}
+		{
+			NamedLock lock{ _counter, "request counter" };
+			if (_secondSlot.request != request) {
+				return;   // ended or replaced meanwhile
+			}
+			// Asked once, then again every 15 s while it still runs: a stop can be lost.
+			const auto now = std::chrono::steady_clock::now();
+			if (_secondSlot.stopAsked && now - _secondSlot.stopAskedAt < std::chrono::seconds{ 15 }) {
+				return;
+			}
+			if (!_secondSlot.stopAsked) {
+				_secondSlot.firstStopAt = now;
+			}
+			_secondSlot.stopAsked = true;
+			_secondSlot.stopAskedAt = now;
+		}
+		logger::info("request {}: the second scene is {} - asking AAF to end it", request, why);
+		QueueOrders({ Order{ Order::Kind::kStopScene, first, {} } });
 	}
 
 	std::string PapyrusLink::ChooseScenePosition()

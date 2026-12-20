@@ -3,6 +3,7 @@
 #include "Aftermath.h"
 #include "Config.h"
 #include "Expressions.h"
+#include "Moans.h"
 #include "PapyrusLink.h"
 #include "TreeIndex.h"
 
@@ -359,6 +360,8 @@ namespace RP
 		const bool namesAct = !a_tags.empty() && !Expressions::FaceForAct(a_tags, a_position, 2).empty();
 		const bool namesAftermath = Aftermath::GetSingleton().NamesAnAftermath(a_tags);
 		const auto where = std::format("the scene at {:08X}", static_cast<std::uint32_t>(a_location));
+		// The climax moan's test, for the climax hold (ClimaxHeldSeconds).
+		const bool climaxNow = Moans::ClimaxTag(a_tags) || TreeIndex::GetSingleton().IsClimaxPosition(a_position);
 
 		std::vector<Retired>                        retired;
 		std::vector<Order>                          out;
@@ -446,6 +449,11 @@ namespace RP
 					return;
 				}
 				scene.lastEventAt = now;
+				if (!climaxNow) {
+					scene.climaxSince.reset();
+				} else if (!scene.climaxSince) {
+					scene.climaxSince = ActiveClock::now();
+				}
 
 				// Steps TAKEN: the entry animation is step 0, as for our own scenes
 				// (Scenarios::NoteAnimationAdvanced), and the count stops at the tree's last.
@@ -665,6 +673,21 @@ namespace RP
 			}
 		}
 		return out;
+	}
+
+	std::optional<float> ForeignScenes::ClimaxHeldSeconds(std::uint32_t a_actor) const
+	{
+		NamedLock lock{ _lock, "foreign scenes" };
+		if (!lock || a_actor == 0) {
+			return std::nullopt;
+		}
+		for (const auto& [location, scene] : _scenes) {
+			if (!scene.started || scene.ended || !scene.climaxSince || !Holds(scene.members, a_actor)) {
+				continue;
+			}
+			return std::chrono::duration<float>{ ActiveClock::now() - *scene.climaxSince }.count();
+		}
+		return std::nullopt;
 	}
 
 	std::vector<std::vector<std::uint32_t>> ForeignScenes::ChildScenes() const

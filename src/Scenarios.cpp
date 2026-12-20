@@ -1033,6 +1033,25 @@ namespace RP
 		return out;
 	}
 
+	std::string Scenarios::PickStartFor(std::string_view a_id, std::uint32_t a_first, std::uint32_t a_second) const
+	{
+		if (a_id.empty()) {
+			return {};
+		}
+		NamedLock lock{ _lock, "scenarios" };
+		const auto picked = SelectLocked(a_id, a_first, a_second, false);
+		return picked.entry ? picked.entry->positionID : std::string{};
+	}
+
+	std::string Scenarios::ExcludeTagsQuiet(
+		std::string_view a_given, std::uint32_t a_first, std::uint32_t a_second, std::string_view a_scenario) const
+	{
+		const auto before = _filtersSentFor.load();
+		auto       tags = ExcludeTagsFor(a_given, a_first, a_second, a_scenario);
+		_filtersSentFor.store(before);
+		return tags;
+	}
+
 	std::string Scenarios::ChooseSceneStart(
 		std::string_view a_id, std::uint32_t a_first, std::uint32_t a_second)
 	{

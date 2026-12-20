@@ -23,6 +23,9 @@ Int Property kPollTimer = 1 AutoReadOnly
 String Property kOurMeta = "Rapport,autonomy" AutoReadOnly
 ; The dev verb's controlled start (startpos): a clean control, left untreated.
 String Property kControlMeta = "Rapport,control" AutoReadOnly
+; Rapport's SECOND scene (MaxConcurrentScenes 2): never one of our requests here, so AAF's
+; events for it take the any-other-mod path (R-22) and the plugin keeps only its slot.
+String Property kSecondMeta = "Rapport,second" AutoReadOnly
 
 Struct Request
   Int id
@@ -260,6 +263,12 @@ Event OnTimer(Int aiTimerID)
 		Int request = Rapport:Core.TakeRequest()
 		If request != 0
 			Self.BeginRequest(request, Rapport:Core.TakenFirstID(), Rapport:Core.TakenSecondID(), Rapport:Core.TakenDuration())
+		Else
+			; The second scene, only on a poll that started no first one: one StartScene per poll.
+			Int second = Rapport:Core.TakeSecondRequest()
+			If second != 0
+				Self.BeginSecond(second, Rapport:Core.SecondFirstID(), Rapport:Core.SecondSecondID(), Rapport:Core.SecondDuration())
+			EndIf
 		EndIf
 		Rapport:Core.PollMark(8)
 
@@ -607,6 +616,82 @@ Function DoStartScene(Int aiRequest)
 	Rapport:Core.Trace("bridge: StartScene returned for request " + aiRequest)
 EndFunction
 
+; THE SECOND SCENE. BeginRequest's checks and notes, with no _inFlight entry: the
+; scene is started with kSecondMeta and every event of it is somebody else's here.
+Function BeginSecond(Int aiRequest, Int aiFirstID, Int aiSecondID, Float afDuration)
+	Actor akFirst = Game.GetForm(aiFirstID) as Actor
+	Actor akSecond = Game.GetForm(aiSecondID) as Actor
+	If !_ready || _api == None
+		Rapport:Core.SecondSceneFailed(aiRequest, "bridge not connected")
+		Return
+	EndIf
+	If akFirst == None || akSecond == None || akFirst == akSecond
+		Rapport:Core.SecondSceneFailed(aiRequest, "invalid pair")
+		Return
+	EndIf
+	If Self.IsOccupied(akFirst)
+		Rapport:Core.NoteActorBusy(akFirst.GetFormID())
+		Rapport:Core.SecondSceneFailed(aiRequest, "the first actor is already busy in AAF")
+		Return
+	EndIf
+	If Self.IsOccupied(akSecond)
+		Rapport:Core.NoteActorBusy(akSecond.GetFormID())
+		Rapport:Core.SecondSceneFailed(aiRequest, "the second actor is already busy in AAF")
+		Return
+	EndIf
+	Rapport:Core.NoteActorSex(akFirst.GetFormID(), Rapport:Core.SceneSex(akFirst))
+	Rapport:Core.NoteActorSex(akSecond.GetFormID(), Rapport:Core.SceneSex(akSecond))
+	Self.NoteOutfit(akFirst)
+	Self.NoteOutfit(akSecond)
+	Rapport:Core.NoteVanillaRelationship(akFirst.GetFormID(), akSecond.GetFormID(), Rapport:Relations.RankBetween(akFirst, akSecond), Rapport:Relations.AreBloodRelated(akFirst, akSecond), Rapport:Relations.ArePartners(akFirst, akSecond))
+
+	; On its own stack, as DoStartScene: a stack does not come back from StartScene.
+	Var[] args = new Var[4]
+	args[0] = aiRequest as Var
+	args[1] = akFirst as Var
+	args[2] = akSecond as Var
+	args[3] = afDuration as Var
+	Self.CallFunctionNoWait("DoStartSecond", args)
+EndFunction
+
+Function DoStartSecond(Int aiRequest, Actor akFirst, Actor akSecond, Float afDuration)
+	If _api == None || akFirst == None || akSecond == None
+		Rapport:Core.SecondSceneFailed(aiRequest, "AAF or an actor went away before the second scene could start")
+		Return
+	EndIf
+	Actor[] actors = Self.ForAAF(akFirst, akSecond)
+	AAF:AAF_API:SceneSettings settings = _api.GetSceneSettings()
+	settings.duration = afDuration
+	settings.usePackages = true
+	settings.skipWalk = false
+	settings.isNPCControlled = true
+	settings.preventFurniture = false
+	settings.meta = kSecondMeta
+	; A tree for its scenario when one fits, else AAF picks with Rapport's exclusions (R-25).
+	String chosen = Rapport:Core.SecondPosition()
+	If chosen != ""
+		settings.position = chosen
+	Else
+		String exclude = Rapport:Core.SecondExcludeTags(settings.excludeTags)
+		If exclude != ""
+			settings.excludeTags = exclude
+		EndIf
+	EndIf
+	; No private spot for it: it plays where AAF puts it.
+	Int status = _api.GetAAFStatus()
+	If status < 2
+		Rapport:Core.SecondSceneFailed(aiRequest, "AAF is not ready (status " + status + ")")
+		Return
+	EndIf
+	If Rapport:Core.DoorHeld()
+		Rapport:Core.SecondSceneFailed(aiRequest, "the player is leaving through a door")
+		Return
+	EndIf
+	Rapport:Core.Trace("bridge: second scene " + aiRequest + " starting for " + Rapport:Core.FormIdText(akFirst.GetFormID()) + " and " + Rapport:Core.FormIdText(akSecond.GetFormID()))
+	_api.StartScene(actors, settings)
+	Rapport:Core.Trace("bridge: StartScene returned for second scene " + aiRequest)
+EndFunction
+
 ; Ends a scene AAF is running. -1 is AAF's own "all of it" -- the value its
 ; MainQuestScript uses when an actor walks out of range. One actor is enough;
 ; the scene is one thing, not one per participant.
@@ -763,6 +848,9 @@ Event AAF:AAF_API.OnSceneInit(AAF:AAF_API akSender, Var[] akArgs)
 			; flight until the 780-second watchdog: thirteen minutes of both actors
 			; flagged busy in AAF and every tick answering "a scene is already
 			; running", which looks exactly like a wedge and was taken for one.
+			If akArgs.Length > 3 && akArgs[3] is String && (akArgs[3] as String) == kSecondMeta
+				Rapport:Core.SecondSceneRefused("AAF refused the second scene: " + akArgs[1])
+			EndIf
 			If akArgs.Length > 3 && (akArgs[3] as String) == kOurMeta
 				If Rapport:Core.RefusedOurScene("AAF refused the scene: " + akArgs[1])
 					Rapport:Core.Trace("bridge: that refusal was ours - the request is failed rather than left to time out")
@@ -784,6 +872,12 @@ Event AAF:AAF_API.OnSceneInit(AAF:AAF_API akSender, Var[] akArgs)
 	; up we simply decline to judge, which is the safe direction to be wrong in.
 	If akArgs[3] is Int
 		Rapport:Core.NoteSceneLive(akArgs[3] as Int)
+	EndIf
+
+	; Rapport's second scene: the plugin's slot learns it began; the rest is the
+	; any-other-mod path below (index stays -1 -- it is never in _inFlight).
+	If Self.CarriesMeta(akArgs, kSecondMeta)
+		Rapport:Core.SecondSceneStarted(akArgs[1])
 	EndIf
 
 	Int index = Self.FindRequestByActors(akArgs)
@@ -870,6 +964,10 @@ Event AAF:AAF_API.OnSceneEnd(AAF:AAF_API akSender, Var[] akArgs)
 	Self.TraceArgs("OnSceneEnd", akArgs)
 	If akArgs != None && akArgs.Length > 1
 		Rapport:Core.NoteSceneEndActors(akArgs[1])
+	EndIf
+	; Rapport's second scene frees its slot only on an end carrying its own meta.
+	If akArgs != None && akArgs.Length > 1 && Self.CarriesMeta(akArgs, kSecondMeta)
+		Rapport:Core.SecondSceneEnded(akArgs[1])
 	EndIf
 
 	; Whoever's scene it was, its actors are free now. The id's position differs

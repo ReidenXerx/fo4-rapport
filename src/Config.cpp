@@ -88,7 +88,7 @@ namespace RP
 				} else if (key == "ScanRadius") {
 					scanRadius = Clamp(std::stof(value), 512.0f, 16384.0f);
 				} else if (key == "MaxConcurrentScenes") {
-					maxConcurrentScenes = Clamp<std::uint32_t>(std::stoul(value), 1, 4);
+					maxConcurrentScenes = Clamp<std::uint32_t>(std::stoul(value), 1, 2);   // 2 at most, ever (alasdairn 12-20)
 				} else if (key == "SceneSeconds") {
 					sceneSeconds = Clamp(std::stof(value), 5.0f, 600.0f);
 				} else if (key == "MaxSceneSeconds") {

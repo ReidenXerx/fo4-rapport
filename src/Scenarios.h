@@ -197,6 +197,14 @@ namespace RP
 			std::string_view a_given, std::uint32_t a_first, std::uint32_t a_second,
 			std::string_view a_scenario) const;
 
+		// Rapport's SECOND scene (PapyrusLink, MaxConcurrentScenes 2): the same choices with
+		// none of the running scene's state touched -- no chosen tree, no step count, and the
+		// "this start carried our filters" marker left as the first scene's start set it.
+		[[nodiscard]] std::string PickStartFor(std::string_view a_id, std::uint32_t a_first, std::uint32_t a_second) const;
+		[[nodiscard]] std::string ExcludeTagsQuiet(
+			std::string_view a_given, std::uint32_t a_first, std::uint32_t a_second,
+			std::string_view a_scenario) const;
+
 		// The other half of that style: the stage's `include` (quickie: handjob,
 		// blowjob, penis-to-mouth, penis-to-vagina, from behind), handed to AAF as
 		// includeTags -- ANY of them -- but only when the pair has a man. Two women get
