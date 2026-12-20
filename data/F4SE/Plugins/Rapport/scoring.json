@@ -37,6 +37,9 @@
   "climaxHoldSecondsComment": "Not scoring: how long one of Rapport's own scenes may hold its climax pose before Rapport ends it. The clock restarts when the scene moves on to a pose that is not a climax. 0 = the scene runs until the animation ends it.",
   "climaxHoldSeconds": 20.0,
 
+  "scenesAtOnceComment": "Not scoring: how many NPC scenes Rapport may run at once, 1 or 2 (Dudu 12-20: 1 by default, a setting allows 2). Rapport.ini MaxConcurrentScenes does the same; either one at 2 allows two.",
+  "scenesAtOnce": 1,
+
   "ambientQuestsComment": "Quests whose aliases hold people as part of ordinary life. Anyone else a quest gives packages to is left alone. Companions are NOT here on purpose: they get their own module (owner, 2026-09-21).",
   "ambientQuests": ["WorkshopParent", "WorkshopPermanentActors", "Min01"]
 }

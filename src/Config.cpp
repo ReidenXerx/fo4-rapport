@@ -258,6 +258,10 @@ namespace RP
 		}
 		logger::info("scoring: our scenes end {}", climaxHoldSeconds > 0.0f ?
 			std::format("{:.0f}s into a climax pose", climaxHoldSeconds) : std::string{ "when the animation does (climax hold off)" });
+		if (const auto many = document.find("scenesAtOnce"); many != document.end() && many->is_number()) {
+			scenesAtOnce = static_cast<std::uint32_t>(std::clamp(many->get<double>(), 1.0, 2.0));
+		}
+		logger::info("scoring: {} NPC scene(s) at once (MCM {}, Rapport.ini {})", ScenesAtOnce(), scenesAtOnce, maxConcurrentScenes);
 		_ambientQuests.clear();
 		if (const auto list = document.find("ambientQuests"); list != document.end() && list->is_array()) {
 			for (const auto& quest : *list) {

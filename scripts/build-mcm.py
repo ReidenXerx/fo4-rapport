@@ -68,6 +68,11 @@ PAGES = [
          "straight line, higher punishes big crowds harder.", 1.0, 3.0, 0.1),
         ("Scoring", "playerNear", scoring, "Player watching", "Cost when the player is nearby. 0 by default: "
          "the player is not a factor.", 0.0, 2.0, 0.05),
+        ("section", "Two at once"),
+        # Dudu 12-20: 1 by default, a setting allows 2. Rapport.ini MaxConcurrentScenes does the same.
+        ("Scoring", "scenesAtOnce", scoring, "NPC scenes at once", "1 or 2. With 2, a second pair may start while "
+         "the first plays; it gets Rapport's faces, moans, aftermath and door/travel holds, but no scene stages, "
+         "opening lines or private spot. Your own scenes always take the first slot.", 1, 2, 1),
         ("section", "How it ends"),
         # alasdairn 12-20 (yushino550's report): a scene stops holding its climax pose.
         ("Scoring", "climaxHoldSeconds", scoring, "Climax pose lasts (s)", "Once a scene Rapport runs reaches its "

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.33 (2026-12-20)
+- Rapport can run two NPC scenes at once: MCM > Scene choice > NPC scenes at once, or MaxConcurrentScenes in Rapport.ini. One stays the default.
+
 ## 0.2.32 (2026-12-20)
 - A scene Rapport runs now ends 20 s after it reaches its climax pose, instead of holding the pose until the animation ends. A scene that moves on from the climax carries on. MCM > Scene choice > Climax pose lasts; 0 restores the old behaviour.
 

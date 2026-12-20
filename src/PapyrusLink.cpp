@@ -1950,7 +1950,7 @@ namespace RP
 		if (_sceneInFlight.exchange(true)) {
 			// THE SECOND SLOT (option A, Dudu 12-20). Only with MaxConcurrentScenes 2, never the
 			// player's own scene, never anybody in the first.
-			if (Config::GetSingleton().maxConcurrentScenes < 2) {
+			if (Config::GetSingleton().ScenesAtOnce() < 2) {
 				// Said now, where it used to be silent: the addon door's "see the line
 				// above" had no line above for this one.
 				logger::info("request refused: a scene is already in flight");
@@ -2428,7 +2428,7 @@ namespace RP
 		if (!_sceneInFlight.load()) {
 			return false;
 		}
-		if (Config::GetSingleton().maxConcurrentScenes < 2) {
+		if (Config::GetSingleton().ScenesAtOnce() < 2) {
 			return true;
 		}
 		NamedLock lock{ _counter, "request counter" };

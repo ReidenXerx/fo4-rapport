@@ -1,7 +1,7 @@
 {
   "mod": "Rapport",
   "name": "Rapport",
-  "version": "0.2.32",
+  "version": "0.2.33",
   "author": "DuduPhudu",
   "nexus": 109219,
   "pages": [
@@ -95,7 +95,10 @@
         "- you walk up to a load door nearby (so the door rarely makes you wait)",
         "- it has run 10 minutes, an emergency stop so nobody is left flagged busy",
         "",
-        "Pausing and photo mode never count toward a scene's time."
+        "Pausing and photo mode never count toward a scene's time.",
+        "",
+        "# Two at once",
+        "Rapport runs up to {setting:Rapport:iScenesAtOnce:Scoring|1} NPC scene(s) at once (MCM > Rapport > Scene choice; 2 at most). A second scene gets Rapport's faces, moans, aftermath and door/travel holds, but no scene stages, opening lines or private spot. Your own scenes always take the first slot."
       ]
     },
     {

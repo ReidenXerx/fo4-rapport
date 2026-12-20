@@ -190,6 +190,22 @@
         },
         {
           "type": "section",
+          "text": "Two at once"
+        },
+        {
+          "type": "slider",
+          "id": "iScenesAtOnce:Scoring",
+          "text": "NPC scenes at once",
+          "help": "1 or 2. With 2, a second pair may start while the first plays; it gets Rapport's faces, moans, aftermath and door/travel holds, but no scene stages, opening lines or private spot. Your own scenes always take the first slot.",
+          "valueOptions": {
+            "min": 1,
+            "max": 2,
+            "step": 1,
+            "sourceType": "ModSettingInt"
+          }
+        },
+        {
+          "type": "section",
           "text": "How it ends"
         },
         {

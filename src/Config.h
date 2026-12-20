@@ -36,6 +36,11 @@ namespace RP
 		// scoring.json "climaxHoldSeconds", MCM > Scene choice; re-read with the weights.
 		float         climaxHoldSeconds{ 20.0f };
 
+		// scoring.json "scenesAtOnce", MCM > Scene choice (Dudu 12-20: 1 by default, a setting
+		// allows 2). Rapport.ini's MaxConcurrentScenes does the same; either one at 2 allows two.
+		std::uint32_t scenesAtOnce{ 1 };
+		[[nodiscard]] std::uint32_t ScenesAtOnce() const noexcept { return (std::max)(maxConcurrentScenes, scenesAtOnce); }
+
 		// How long an actor AAF refused as busy is left out of the running. AAF's
 		// busy flag outlives our request -- it is cleared by the scene ending, and
 		// a scene we never started never ends -- so without this the scheduler
