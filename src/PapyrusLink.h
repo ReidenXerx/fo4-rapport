@@ -147,6 +147,8 @@ namespace RP
 
 		// Papyrus has asked AAF to stop it; do not ask again every three seconds.
 		void NoteStopAsked();
+		// Every animation our scene plays: is it a climax one? (Config::climaxHoldSeconds)
+		void NoteOwnClimax(bool a_climax);
 
 		// Every AAF event the bridge receives is counted here. The point is not the
 		// count: it is that "no AAF event has EVER arrived" becomes a fact the log
@@ -338,6 +340,8 @@ namespace RP
 		ActiveClock::time_point               _sceneStartedAt{};   // a paused game is not scene time
 		bool         _sceneRunning{ false };
 		bool         _stopAsked{ false };
+		// When our scene's current climax pose began; empty while it plays anything else.
+		std::optional<ActiveClock::time_point> _climaxSince;
 
 		// Its own lock: RequestScene refuses before it takes _counter, and a refusal
 		// must not have to wait behind a request being published.

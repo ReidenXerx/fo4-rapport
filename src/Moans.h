@@ -72,6 +72,9 @@ namespace RP
 		// Their persona changed (the player's hotkey): the voice cached for them is re-learnt.
 		void ForgetWho(std::uint32_t a_actor);
 
+		// A climax or orgasm tag in an AAF tag list. Also the climax hold's test (PapyrusLink).
+		[[nodiscard]] static bool ClimaxTag(std::string_view a_tags);
+
 	private:
 		enum class Kind : std::uint8_t
 		{
@@ -113,7 +116,6 @@ namespace RP
 		[[nodiscard]] std::optional<Message> Climax(std::uint32_t a_actor);
 		static void                          Send(const std::vector<Message>& a_out);
 		void                                 ResolveForms();
-		[[nodiscard]] static bool            ClimaxTag(std::string_view a_tags);
 		[[nodiscard]] static bool            RoughTag(std::string_view a_tags);
 		void                                 NoteRough(const std::vector<std::uint32_t>& a_actors, bool a_rough);
 

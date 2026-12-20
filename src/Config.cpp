@@ -253,6 +253,11 @@ namespace RP
 
 		McmSettings::Overlay("Scoring", document);
 		_weights.LoadFrom(document);
+		if (const auto hold = document.find("climaxHoldSeconds"); hold != document.end() && hold->is_number()) {
+			climaxHoldSeconds = std::clamp(hold->get<float>(), 0.0f, 600.0f);
+		}
+		logger::info("scoring: our scenes end {}", climaxHoldSeconds > 0.0f ?
+			std::format("{:.0f}s into a climax pose", climaxHoldSeconds) : std::string{ "when the animation does (climax hold off)" });
 		_ambientQuests.clear();
 		if (const auto list = document.find("ambientQuests"); list != document.end() && list->is_array()) {
 			for (const auto& quest : *list) {

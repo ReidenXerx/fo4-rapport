@@ -1,7 +1,7 @@
 {
   "mod": "Rapport",
   "name": "Rapport",
-  "version": "0.2.31",
+  "version": "0.2.32",
   "author": "DuduPhudu",
   "nexus": 109219,
   "pages": [
@@ -89,6 +89,7 @@
         "When a crowd can see them, a pair walks to a nearby spot out of sight first. Scenes at home and between raiders play where they are.",
         "",
         "# A scene stops when",
+        "- it has held its climax pose {setting:Rapport:fClimaxHoldSeconds:Scoring|20} s (0 lets the animation end it; MCM > Rapport > Scene choice)",
         "- one of them dies, is knocked down or starts fighting",
         "- one of them is pulled into your conversation",
         "- you walk up to a load door nearby (so the door rarely makes you wait)",

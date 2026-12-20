@@ -68,6 +68,11 @@ PAGES = [
          "straight line, higher punishes big crowds harder.", 1.0, 3.0, 0.1),
         ("Scoring", "playerNear", scoring, "Player watching", "Cost when the player is nearby. 0 by default: "
          "the player is not a factor.", 0.0, 2.0, 0.05),
+        ("section", "How it ends"),
+        # alasdairn 12-20 (yushino550's report): a scene stops holding its climax pose.
+        ("Scoring", "climaxHoldSeconds", scoring, "Climax pose lasts (s)", "Once a scene Rapport runs reaches its "
+         "climax pose, it ends this many seconds later. A scene that moves on from the climax to another pose "
+         "carries on. 0 lets the animation end it.", 0.0, 120.0, 5.0),
     ]),
     ("Voices", [
         ("section", "Scene lines"),
@@ -125,6 +130,12 @@ PAGES = [
         ("section", "Length"),
         ("Aftermath", "hours", aftermath, "How long it stays (game hours)", "Game hours, so sleeping or waiting "
          "counts. 4 by default.", 1, 48, 1),
+        # 0.2.27 (344fda9) added these two to config.json by hand; kept here so a rebuild keeps them.
+        ("section", "Look"),
+        ("Aftermath", "layers", aftermath, "Mark layers", "How many layers of each mark go on: 3 as shipped, 1 for "
+         "a lighter look. Applies from the next scene.", 1, 3, 1),
+        ("Aftermath", "sweat", {"sweat": True}, "Sweat", "Skin grows flushed and sweaty as a scene builds. Off: no "
+         "sweat goes on (works without Moisturizer).", None, None, None),
     ]),
     # Anatomy's cbp.dll (fo4-anatomy): the owner's "one place" for face and body knobs, 2026-09-25.
     # Rapport sends these as 'RFAK'; with Anatomy not installed they do nothing.

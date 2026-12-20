@@ -31,6 +31,7 @@
 #include "Wardrobe.h"
 #include "Scenarios.h"
 #include "Takeover.h"
+#include "TreeIndex.h"
 
 namespace
 {
@@ -651,6 +652,10 @@ namespace
 		RP::Expressions::GetSingleton().NoteTags(a_tags.c_str());
 		// And the climax moan, the moment the tag says so (R-29).
 		RP::Moans::GetSingleton().OwnSceneTags(a_tags.c_str());
+		// And how long the climax pose may hold (Config::climaxHoldSeconds): the same test the
+		// climax moan uses, a climax tag or a position the tree index places in a climax branch.
+		RP::PapyrusLink::GetSingleton().NoteOwnClimax(RP::Moans::ClimaxTag(a_tags.c_str()) ||
+			RP::TreeIndex::GetSingleton().IsClimaxPosition(RP::Expressions::GetSingleton().LivePosition()));
 
 		// THREE. The tags say what is happening; the fact that this arrived at all
 		// says the tree moved, and that is what advances the story now.
@@ -1902,6 +1907,7 @@ namespace RP
 			_inFlightRequest = request;
 			_sceneRunning = false;
 			_stopAsked = false;
+			_climaxSince.reset();
 			_requestedAt = std::chrono::steady_clock::now();
 		}
 		_queued.fetch_add(1);
@@ -2241,6 +2247,22 @@ namespace RP
 		// raised -- which is why the log says the number rather than just tripping.
 		const auto elapsed =
 			std::chrono::duration<float>{ ActiveClock::now() - _sceneStartedAt }.count();
+
+		// The one exception to "a scene lasts as long as its author made it": the climax
+		// pose itself. A staged sequence can hold its last stage, the climax, for minutes
+		// (yushino550, 10-04: "FM_Leito - Standing Doggy01 Staged", about 4.5 min), and
+		// alasdairn (12-20) wants the scene over once it has climaxed. The clock runs only
+		// while the CURRENT animation is a climax one, so the climax itself always plays and
+		// a tree that climaxes mid-way and moves on is not cut (NoteOwnClimax).
+		if (const auto hold = Config::GetSingleton().climaxHoldSeconds; hold > 0.0f && _climaxSince) {
+			const auto held = std::chrono::duration<float>{ ActiveClock::now() - *_climaxSince }.count();
+			if (held >= hold) {
+				logger::info("request {}: {:.0f}s into its climax pose ({:.0f}s in all) - asking AAF to end it (climax hold {:.0f}s)",
+					_inFlightRequest, held, elapsed, hold);
+				return _inFlightRequest;
+			}
+		}
+
 		if (elapsed < Config::GetSingleton().maxSceneSeconds) {
 			return 0;
 		}
@@ -2258,6 +2280,26 @@ namespace RP
 	{
 		NamedLock lock{ _counter, "request counter" };
 		_stopAsked = true;
+	}
+
+	void PapyrusLink::NoteOwnClimax(bool a_climax)
+	{
+		NamedLock lock{ _counter, "request counter" };
+		if (!_sceneRunning) {
+			return;
+		}
+		if (!a_climax) {
+			if (_climaxSince) {
+				logger::info("request {}: the scene moved on from its climax pose - the climax hold starts over", _inFlightRequest);
+			}
+			_climaxSince.reset();
+		} else if (!_climaxSince) {
+			// Climax to climax (the Finish exit replays the orgasm position) keeps the first clock.
+			_climaxSince = ActiveClock::now();
+			if (const auto hold = Config::GetSingleton().climaxHoldSeconds; hold > 0.0f) {
+				logger::info("request {}: a climax pose - the scene ends {:.0f}s on unless it moves on", _inFlightRequest, hold);
+			}
+		}
 	}
 
 	std::string PapyrusLink::ChooseScenePosition()
@@ -2374,6 +2416,7 @@ namespace RP
 		_sceneStartedAt = ActiveClock::now();
 		_sceneRunning = true;
 		_stopAsked = false;
+		_climaxSince.reset();
 
 		// One actor, one AAF scene: a record of somebody else's scene still holding
 		// either of these two missed its end, and the poll would go on putting its
@@ -3229,6 +3272,7 @@ namespace RP
 		_inFlightScenario.clear();
 		_sceneRunning = false;
 		_stopAsked = false;
+		_climaxSince.reset();
 	}
 
 	bool PapyrusLink::RefusedOurScene(std::string_view a_why)

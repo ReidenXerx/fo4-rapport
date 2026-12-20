@@ -28,6 +28,14 @@ namespace RP
 		// measurement 600 is chosen against.
 		float         maxSceneSeconds{ 600.0f };
 
+		// How long one of OUR scenes may hold its climax pose before Rapport ends it
+		// (alasdairn 12-20, yushino550's report: a staged sequence held its last stage,
+		// the climax, for 4.5 minutes). The clock starts when an animation is a climax
+		// one and restarts when the scene moves on to one that is not, so a tree that
+		// climaxes mid-way and carries on is left alone. 0 = never, as before.
+		// scoring.json "climaxHoldSeconds", MCM > Scene choice; re-read with the weights.
+		float         climaxHoldSeconds{ 20.0f };
+
 		// How long an actor AAF refused as busy is left out of the running. AAF's
 		// busy flag outlives our request -- it is cleared by the scene ending, and
 		// a scene we never started never ends -- so without this the scheduler

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.32 (2026-12-20)
+- A scene Rapport runs now ends 20 s after it reaches its climax pose, instead of holding the pose until the animation ends. A scene that moves on from the climax carries on. MCM > Scene choice > Climax pose lasts; 0 restores the old behaviour.
+
 ## 0.2.31 (2026-12-03)
 - An in-game manual for Wiki Framework (F1): what Rapport does, its keys, every setting with your current values, and compatibility. Without Wiki Framework it does nothing.
 
