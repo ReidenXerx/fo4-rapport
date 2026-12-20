@@ -718,6 +718,12 @@ namespace RP
 			if (!scene.started || scene.ended || !scene.npcControlled || scene.liveAct.empty()) {
 				continue;
 			}
+			// Rapport's own SECOND scene (MaxConcurrentScenes 2) is dressed here but is not another
+			// mod's pairing: the guard leaves it alone exactly as it leaves the first (Fo4-mcp 12-20:
+			// stopped 1-2 s in, 3 of 3, while the same pair ran untouched in slot 1).
+			if (_stricmp(scene.meta.c_str(), "Rapport,second") == 0) {
+				continue;
+			}
 			{
 				std::string tags = scene.liveAct;
 				std::ranges::transform(tags, tags.begin(), [](unsigned char a_c) { return static_cast<char>(std::tolower(a_c)); });

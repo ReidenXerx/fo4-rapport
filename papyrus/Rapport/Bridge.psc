@@ -1657,8 +1657,9 @@ Function DoOrder(Int aiKind, Int aiFormID, String asSetID, String asExtra, Int a
 		Self.ReleaseActor(target)
 		Rapport:Core.Trace("released the AAF busy keywords from " + Rapport:Core.FormIdText(aiFormID))
 	ElseIf aiKind == 36
-		; The player is at a load door (the plugin's DoorHold): end the scene while AAF's HUD still lives.
-		Rapport:Core.Trace("door hold: asking AAF to stop the scene " + Rapport:Core.FormIdText(aiFormID) + " is in")
+		; A stop the plugin decided: a door hold (end it while AAF's HUD still lives), the scene
+		; guard, or a scene's climax hold / length cap. The plugin's log says which.
+		Rapport:Core.Trace("stop: asking AAF to stop the scene " + Rapport:Core.FormIdText(aiFormID) + " is in")
 		_api.StopScene(target, -1)
 	ElseIf aiKind == 15
 		Self.QueryAnimationsFor(aiFormID, asSetID, asExtra)
