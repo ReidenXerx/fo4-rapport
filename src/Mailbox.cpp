@@ -458,11 +458,17 @@ namespace RP
 			const bool wasBusy = link.Busy();
 			const bool paused = link.AutonomyPaused();
 
-			const bool taken = link.RequestScene(first, second, seconds, scenario, true);
+			std::string why;
+			const bool  taken = link.RequestScene(first, second, seconds, scenario, true, &why);
 			if (taken) {
 				return std::format("OK Rapport took the request: {:08X} + {:08X}{} over {:.0f}s",
 					firstID, secondID,
 					scenario.empty() ? "" : std::format(" as \"{}\"", scenario), seconds);
+			}
+			if (!why.empty()) {
+				// The refusal's own words: guessing from "busy" named a full slot when a second
+				// slot was free and the real reason was a conversation (Fo4-mcp 12-20).
+				return std::format("OK Rapport REFUSED {:08X} + {:08X} - {}", firstID, secondID, why);
 			}
 			return std::format(
 				"OK Rapport REFUSED {:08X} + {:08X} - {}",
