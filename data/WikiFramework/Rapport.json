@@ -1,7 +1,7 @@
 {
   "mod": "Rapport",
   "name": "Rapport",
-  "version": "0.2.34",
+  "version": "0.2.35",
   "author": "DuduPhudu",
   "nexus": 109219,
   "pages": [
@@ -42,7 +42,7 @@
         "",
         "Both are kept in this save only; a new game starts from everyone's own. Romanceable companions stay open to you whatever you choose.",
         "",
-        "**Debug keys**, for testing. They are listed as \"Rapport debug\" in MCM's hotkey list and none is set until you bind it. Forced skips the score, cooldowns and privacy; real obeys them and says which one refused. Adults only either way.",
+        "**Debug keys**, for testing. They are listed as \"Rapport debug\" in MCM's hotkey list and none is set until you bind it; MCM > Rapport > Debug has them as buttons. Forced skips the score, cooldowns and privacy; real obeys them and says which one refused. Adults only either way.",
         "- A scene with the person you face: forced {key:Rapport:RapportSceneWithMeForced|not set}, real {key:Rapport:RapportSceneWithMeReal|not set}",
         "- A scene for the person you face, with their best partner: forced {key:Rapport:RapportSceneForThemForced|not set}, real {key:Rapport:RapportSceneForThemReal|not set}",
         "- The best woman and woman nearby: forced {key:Rapport:RapportPairFFForced|not set}, real {key:Rapport:RapportPairFFReal|not set}",
@@ -50,8 +50,12 @@
         "- The best man and man nearby: forced {key:Rapport:RapportPairMMForced|not set}, real {key:Rapport:RapportPairMMReal|not set}",
         "",
         "# Controller",
-        "- Orientation, persona and the debug keys: keyboard only. MCM hotkeys cannot hold a pad button.",
-        "- Start now: MCM > Rapport > Scene choice, works with the pad.",
+        "MCM hotkeys cannot hold a pad button, so every key is also a button in MCM > Rapport: face the person, open the menu, press it.",
+        "- Change the orientation of the person you face: MCM > Rapport > Scene choice > Change their orientation now",
+        "- Change their persona: MCM > Rapport > Scene choice > Change their persona now",
+        "- The debug keys: MCM > Rapport > Debug, one button each",
+        "- Start now: MCM > Rapport > Scene choice",
+        "- The free camera is the game's own: the sticks fly it",
         "",
         "# During a scene you are in",
         "- The free camera is on from the first animation, see [[camera]]",
@@ -198,7 +202,7 @@
       "title": "Free camera",
       "text": [
         "# Free camera",
-        "In every AAF scene you are in, the camera comes free at the first animation: fly it with the mouse and WASD. When the scene ends you get your first- or third-person view back. Rapport.ini: FreeCamera = 1.",
+        "In every AAF scene you are in, the camera comes free at the first animation: fly it with the mouse and WASD, or the sticks on a controller. When the scene ends you get your first- or third-person view back. Rapport.ini: FreeCamera = 1.",
         "",
         "> Commonwealth Camera's Camera Lag is incompatible: with it on, the mouse cannot turn the camera. Turn Camera Lag off in its settings."
       ]

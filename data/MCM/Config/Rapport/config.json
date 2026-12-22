@@ -45,6 +45,28 @@
           "help": "Face someone and press it: romantic, reticent, vulgar, mercantile, then back to their own. Their voice, face, moans and every mod built on Rapport follow it. Kept in this save only."
         },
         {
+          "type": "button",
+          "text": "Change their orientation now",
+          "help": "For a controller: face someone, open this menu and press it. Same as the key above.",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "Rapport:Core",
+            "function": "CycleOrientation",
+            "params": []
+          }
+        },
+        {
+          "type": "button",
+          "text": "Change their persona now",
+          "help": "For a controller: face someone, open this menu and press it. Same as the key above.",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "Rapport:Core",
+            "function": "CyclePersona",
+            "params": []
+          }
+        },
+        {
           "type": "section",
           "text": "The bar"
         },
@@ -218,6 +240,133 @@
             "max": 120.0,
             "step": 5.0,
             "sourceType": "ModSettingFloat"
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "Debug",
+      "content": [
+        {
+          "type": "text",
+          "text": "Scenes on demand, for testing. Forced skips the score, cooldowns and privacy; real obeys them and says which one refused. Adults only either way. Face the one you mean, open this menu, press a button. Each is also a hotkey (\"Rapport debug\" in MCM's hotkey list)."
+        },
+        {
+          "type": "section",
+          "text": "With the person you face"
+        },
+        {
+          "type": "button",
+          "text": "A scene with me - forced",
+          "help": "You and the person you face.",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "Rapport:DebugTriggers",
+            "function": "SceneWithMeForced",
+            "params": []
+          }
+        },
+        {
+          "type": "button",
+          "text": "A scene with me - real",
+          "help": "You and the person you face.",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "Rapport:DebugTriggers",
+            "function": "SceneWithMeReal",
+            "params": []
+          }
+        },
+        {
+          "type": "button",
+          "text": "A scene for them - forced",
+          "help": "The person you face and their best partner nearby.",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "Rapport:DebugTriggers",
+            "function": "SceneForThemForced",
+            "params": []
+          }
+        },
+        {
+          "type": "button",
+          "text": "A scene for them - real",
+          "help": "The person you face and their best partner nearby.",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "Rapport:DebugTriggers",
+            "function": "SceneForThemReal",
+            "params": []
+          }
+        },
+        {
+          "type": "section",
+          "text": "The best pair nearby"
+        },
+        {
+          "type": "button",
+          "text": "Woman and woman - forced",
+          "help": "The best-ranked pair of this kind nearby. The one you face is one of the two when they fit.",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "Rapport:DebugTriggers",
+            "function": "PairFFForced",
+            "params": []
+          }
+        },
+        {
+          "type": "button",
+          "text": "Woman and woman - real",
+          "help": "The best-ranked pair of this kind nearby. The one you face is one of the two when they fit.",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "Rapport:DebugTriggers",
+            "function": "PairFFReal",
+            "params": []
+          }
+        },
+        {
+          "type": "button",
+          "text": "Woman and man - forced",
+          "help": "The best-ranked pair of this kind nearby. The one you face is one of the two when they fit.",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "Rapport:DebugTriggers",
+            "function": "PairFMForced",
+            "params": []
+          }
+        },
+        {
+          "type": "button",
+          "text": "Woman and man - real",
+          "help": "The best-ranked pair of this kind nearby. The one you face is one of the two when they fit.",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "Rapport:DebugTriggers",
+            "function": "PairFMReal",
+            "params": []
+          }
+        },
+        {
+          "type": "button",
+          "text": "Man and man - forced",
+          "help": "The best-ranked pair of this kind nearby. The one you face is one of the two when they fit.",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "Rapport:DebugTriggers",
+            "function": "PairMMForced",
+            "params": []
+          }
+        },
+        {
+          "type": "button",
+          "text": "Man and man - real",
+          "help": "The best-ranked pair of this kind nearby. The one you face is one of the two when they fit.",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "Rapport:DebugTriggers",
+            "function": "PairMMReal",
+            "params": []
           }
         }
       ]

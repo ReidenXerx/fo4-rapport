@@ -44,6 +44,14 @@ PAGES = [
         ("hotkey", "RapportCyclePersona", "Change their persona", "Face someone and press it: romantic, reticent, "
          "vulgar, mercantile, then back to their own. Their voice, face, moans and every mod built on Rapport "
          "follow it. Kept in this save only."),
+        # Dudu 12-22: every mod gamepad friendly. MCM hotkeys cannot hold a pad button, so each key also has a
+        # button: face them, open this menu, press it. ActorInFront reads the player's heading, not the screen.
+        ("button", "Change their orientation now", "For a controller: face someone, open this menu and press it. "
+         "Same as the key above.",
+         {"type": "CallGlobalFunction", "script": "Rapport:Core", "function": "CycleOrientation", "params": []}),
+        ("button", "Change their persona now", "For a controller: face someone, open this menu and press it. "
+         "Same as the key above.",
+         {"type": "CallGlobalFunction", "script": "Rapport:Core", "function": "CyclePersona", "params": []}),
         ("section", "The bar"),
         ("Scoring", "minimumScore", scoring, "Score needed (debug hotkeys)",
          "The score the best pair must reach before the debug hotkeys' 'start the best pair' trigger takes it. "
@@ -79,6 +87,25 @@ PAGES = [
          "climax pose, it ends this many seconds later. A scene that moves on from the climax to another pose "
          "carries on. 0 lets the animation end it.", 0.0, 120.0, 5.0),
     ]),
+    # The debug triggers (R-23) as buttons, for a controller and for testers; the same ten are hotkeys in
+    # keybinds.json. The hand-made Debug page was lost when this generator took config.json over.
+    ("Debug", [
+        ("text", "Scenes on demand, for testing. Forced skips the score, cooldowns and privacy; real obeys them and "
+                 "says which one refused. Adults only either way. Face the one you mean, open this menu, press a "
+                 "button. Each is also a hotkey (\"Rapport debug\" in MCM's hotkey list)."),
+        ("section", "With the person you face"),
+    ] + [("button", f"{label} - {kind.lower()}", help_,
+          {"type": "CallGlobalFunction", "script": "Rapport:DebugTriggers", "function": f"{fn}{kind}", "params": []})
+         for label, fn, help_ in (
+             ("A scene with me", "SceneWithMe", "You and the person you face."),
+             ("A scene for them", "SceneForThem", "The person you face and their best partner nearby."),
+         ) for kind in ("Forced", "Real")] + [
+        ("section", "The best pair nearby"),
+    ] + [("button", f"{label} - {kind.lower()}", "The best-ranked pair of this kind nearby. The one you face is one "
+          "of the two when they fit.",
+          {"type": "CallGlobalFunction", "script": "Rapport:DebugTriggers", "function": f"Pair{fn}{kind}", "params": []})
+         for label, fn in (("Woman and woman", "FF"), ("Woman and man", "FM"), ("Man and man", "MM"))
+         for kind in ("Forced", "Real")]),
     ("Voices", [
         ("section", "Scene lines"),
         ("Barks", "enabled", barks, "Pair lines", "The two in a scene say something as it starts.", None, None, None),

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.35 (2026-12-22)
+- Controller: every key is now also an MCM button. Face someone and use Scene choice > Change their orientation now / Change their persona now.
+- The debug scene triggers are back as buttons on a Debug page in the MCM.
+
 ## 0.2.34 (2026-12-20)
 - The manual's Controls page (Wiki Framework) now lists every key, the debug keys too, and what works on a controller.
 
