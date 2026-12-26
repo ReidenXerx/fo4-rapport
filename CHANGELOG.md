@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.36 (2026-12-26)
+- Mod-added voice types (America Rising 2's Enclave women, for one) now borrow a default voice for Overture's dialogue lines instead of showing only a subtitle.
+
 ## 0.2.35 (2026-12-22)
 - Controller: every key is now also an MCM button. Face someone and use Scene choice > Change their orientation now / Change their persona now.
 - The debug scene triggers are back as buttons on a Debug page in the MCM.

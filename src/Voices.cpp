@@ -167,6 +167,31 @@ namespace RP
 		return found == _dialogueBySex.end() ? std::pair<std::uint32_t, std::uint32_t>{} : found->second;
 	}
 
+	std::uint32_t Voices::DialogueDefault(std::uint32_t a_voiceType, const RE::Actor* a_speaker, int a_sex) const
+	{
+		const auto* race = a_speaker ? a_speaker->race : nullptr;
+		if (!race) {
+			return 0;
+		}
+		NamedLock lock{ _lock, "voices" };
+		if (!lock || !_enabled || _dialogue.contains(a_voiceType) || _dialogueBySex.contains(a_voiceType)) {
+			return 0;
+		}
+		// The bark map silences robots, creatures and children on purpose (value 0); a
+		// dialogue line must not give them a human voice either.
+		if (const auto found = _borrow.find(a_voiceType); found != _borrow.end() && found->second == 0) {
+			return 0;
+		}
+		if (!_speakingRaces.contains(race->GetFormID())) {
+			return 0;
+		}
+		if (a_sex < 0) {
+			auto* npc = const_cast<RE::Actor*>(a_speaker)->GetNPC();
+			a_sex = npc && RP::Compat::Female(npc) ? 1 : 0;
+		}
+		return a_sex == 0 ? _unmappedMale : _unmappedFemale;
+	}
+
 	std::uint32_t Voices::BorrowFor(std::uint32_t a_speaker) const
 	{
 		const auto* actor = RE::TESForm::GetFormByID<RE::Actor>(a_speaker);

@@ -60,6 +60,11 @@ namespace RP
 		// record's sex (a Servitron's robot voice: the game marks every one male). {female, male},
 		// or {0, 0} when this voice type has no such entry.
 		[[nodiscard]] std::pair<std::uint32_t, std::uint32_t> DialogueBySex(std::uint32_t a_voiceType) const;
+		// A voice type NEITHER dialogue map knows (almost always a mod's: America Rising 2's
+		// Enclave women, player cloud_16493 12-26): the unmapped sex default, by the same rule
+		// as BorrowFor - only for a speaking race, never a voice the map silenced on purpose.
+		// a_sex 0 male, 1 female, -1 by the record. 0: nothing to borrow.
+		[[nodiscard]] std::uint32_t DialogueDefault(std::uint32_t a_voiceType, const RE::Actor* a_speaker, int a_sex) const;
 
 	private:
 		[[nodiscard]] static std::uint32_t Resolve(const nlohmann::json& a_ref, std::string_view a_what);

@@ -142,6 +142,12 @@ namespace RP::DialogueVoice
 					const auto sex = speaker ? BodySex(speaker) : 1;
 					as = sex == 0 ? (male ? male : female) : (female ? female : male);
 				}
+				if (!as) {
+					// A mod's voice type the maps never measured: the sex default, as barks get.
+					if (auto* speaker = SpeakerWith(a_voice)) {
+						as = voices.DialogueDefault(a_voice->GetFormID(), speaker, BodySex(speaker));
+					}
+				}
 				auto*      borrowed = as ? RE::TESForm::GetFormByID<RE::BGSVoiceType>(as) : nullptr;
 				if (!borrowed) {
 					SayOnce(a_voice, path, "no file of its own and nothing to borrow - subtitle only");
